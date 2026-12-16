@@ -9,5 +9,33 @@
   "harness_revision": "4b61356bc65d05ed90cee2f342db5cae1e8c2381",
   "repository": "lean4human/L4H-20261216-011304-DAA2-GraphIsomorphismInDeterministicPolynomialTime",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "state": "preparing",
+      "target_digest": "f73103c32ea5a964dac57767a0d67a73b387f723e12d90729620509d92fc9597",
+      "source": {
+        "revision": "55feb44d3aba1c955ad008859fc25860ca8b1f17",
+        "path": "README.md",
+        "sha256": "a45d6f352d3560f4008e40b7eb1194143e95db4ead2c668dcf7437be7e54df4c",
+        "authors": [
+          "László Babai"
+        ],
+        "locator": "Graph Isomorphism in Quasipolynomial Time, arXiv:1512.03547v2, §13.2, second paragraph, printed and PDF p. 81.",
+        "prior_credit": "László Babai restates the question and gives the quasipolynomial-time algorithm in Corollary 1.1.2, via Theorem 1.1.1. The original proposer and proposal year are unknown. The fixed Formal Conjectures declaration supplies a comparison statement. The deterministic machine model follows Lean4Human’s admitted NP versus coNP target."
+      },
+      "reading": {
+        "en": {
+          "statement": "Decide whether the general graph isomorphism problem belongs to $\\mathsf{P}$. Specifically, does there exist one deterministic Turing machine that halts on every binary input within $O((|x|+1)^c)$ steps for some fixed $c$ and accepts exactly the encodings $x$ of pairs of isomorphic finite simple undirected graphs?\n\nFor two graphs on the same $n$ vertices with adjacency matrices $A$ and $B$, the acceptance condition for a valid pair is that there exists a permutation $\\sigma$ of the vertex labels satisfying\n$$\nA_{ij}=B_{\\sigma(i),\\sigma(j)} \\qquad\\text{for all }0\\le i,j<n.\n$$",
+          "title": "The Graph Isomorphism Problem in Deterministic Polynomial Time",
+          "value": "The question asks whether the existence of an adjacency-preserving vertex bijection can be decided within a single polynomial time bound for all finite simple graphs. Fixing the input encoding and machine model makes that bound and the required behavior on every input explicit."
+        },
+        "zh": {
+          "statement": "判定一般图同构问题是否属于 $\\mathsf{P}$。具体而言，是否存在一台确定性图灵机和一个固定常数 $c$，使这台机器对每个二进制输入 $x$ 都在 $O((|x|+1)^c)$ 步内停机，并且恰好接受编码了一对同构的有限无向简单图的输入？\n\n设两个图各有 $n$ 个顶点，邻接矩阵分别为 $A$ 和 $B$。对这样的有效输入，接受条件是存在一个顶点标号的置换 $\\sigma$，且对所有满足 $0\\le i,j<n$ 的 $i,j$ 都有\n$$\nA_{ij}=B_{\\sigma(i),\\sigma(j)}.\n$$",
+          "title": "图同构问题的确定性多项式时间判定",
+          "value": "本题问是否存在一个统一的多项式时间界，能在任意有限简单图上判定是否存在保持邻接关系的顶点双射。固定输入编码和机器模型后，时间界以及机器对每种输入应有的行为都有明确含义。"
+        }
+      }
+    }
+  }
 }
