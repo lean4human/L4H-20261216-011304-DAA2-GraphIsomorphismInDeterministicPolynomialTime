@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Pairs with different vertex counts have no vertex bijection and may be rejected before invoking a same-order GI algorithm. Two order-zero graphs have the unique empty bijection.",
+      "clause": "general-gi-in-p",
+      "conclusion": "A witness for the Lean proposition yields a deterministic algorithm for GI on all valid graph pairs. A standard deterministic polynomial-time GI algorithm would yield the witness by validating encodings and simulating the algorithm.",
+      "definitions": "Babai defines GI on page 4 as deciding whether two given graphs are isomorphic. The closing Lean definition applies the polynomial-time decider predicate to precisely the language of encoded isomorphic pairs.",
+      "dependencies": "Page 81 supplies the question and page 4 supplies the decision problem and explicit unordered-pair representation. Translating from that representation only needs the order and the adjacency bits.",
+      "hypotheses": "The finite undirected simple-graph convention matches the binary marking of unordered pairs of distinct vertices on page 4. The target quantifies over every order and allows every such marking.",
+      "nonvacuity": "For every n the edgeless graph is isomorphic to itself. At order two an edgeless graph and a graph with one edge give a negative instance because a bijection preserves edge count.",
+      "quantifiers": "The decider and its exponent are existential choices outside the universal input quantifier. Thus one procedure must handle graph pairs of all finite orders.",
+      "scope_and_credit": "Babai is the documented restater of the P question. His quasipolynomial upper bound is a credited result with a different asymptotic guarantee. Earliest proposer and year remain unknown.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The initial tape for empty input has a blank under the head. A machine using a stationary move can implement it by a right move and a restoring left move with finite auxiliary control.",
+      "clause": "one-deterministic-machine",
+      "conclusion": "Each nonhalting configuration has a uniquely determined successor. Once a run enters either distinguished halting state, graphIsoStep preserves the entire configuration at each subsequent iteration.",
+      "definitions": "For each state and symbol the transition function returns exactly one state, one symbol and one direction. Its step writes at the current head and then moves on a single tape.",
+      "dependencies": "Mathlib Tape.mk₁ puts a list on the tape starting at the head, and Tape.write and Tape.move define the three parts of the tape update. The transition table supplies only the finite-control choices.",
+      "hypotheses": "The map from Bool is injective and its images are wrapped in some, which distinguishes both input symbols from blank none. The start, accept and reject states are pairwise distinct.",
+      "nonvacuity": "A finite alphabet with two nonblank symbols and a state set with three states meets the structural conditions. These conditions leave correctness on GI as a separate substantive requirement.",
+      "quantifiers": "The alphabet, state set, bit injection, designated states and transition function are fixed before any input is chosen. In particular none can depend on graph order.",
+      "scope_and_credit": "The machine presentation follows the admitted Lean4Human NP versus coNP target. For a fixed number of tapes, a single tape can simulate a run by storing marked head positions and scanning a region of size O(L+T+1) per step.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With k≥1, the clock is k at L=0 and 1+k at L=1. Increasing k to cover the maximum run times at these lengths preserves the inequality for L≥2.",
+      "clause": "polynomial-bit-clock",
+      "conclusion": "For L≥2, C(L+1)^d≤C2^dL^d. Choosing k≥d with 2^(k−d)≥C2^d makes L^k dominate that bound. Conversely L^k+k is bounded by a constant multiple of (L+1)^k.",
+      "definitions": "The clock is expressed in the number of Bool entries in the whole input. Absorbing halting configurations make the state after the clock a record of whether a halt occurred within the bound.",
+      "dependencies": "The equivalence between terminal state at the deadline and bounded halting uses graphIsoStep's absorbing states. It also uses that the encoded machine input has exactly L nonblank bit symbols at initialization.",
+      "hypotheses": "For an asymptotic bound, enlarge its coefficient to cover the finitely many exceptional small lengths and take an integer exponent d at least zero. Total halting gives a finite maximum time at each such length.",
+      "nonvacuity": "The final-state disjunction requires a halting result even for rejected strings. For example 000 must reach reject by the clock, which rules out an active run that perpetually avoids accept.",
+      "quantifiers": "There is one natural exponent k for every binary string, including malformed inputs. Nat.rec evaluates exactly L^k+k iterations for that input's own length L.",
+      "scope_and_credit": "For equal order n the valid input length is 2(n²+n+1), so polynomial bounds in n+1 and in the explicit pair length imply one another. The quasipolynomial guarantee on page 4 supplies no fixed k.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n=0 the list of rows is empty and the code is one zero. At n=1 there is one payload bit, so the legal edgeless graph has code 100.",
+      "clause": "explicit-matrix-encoding",
+      "conclusion": "The encoding is injective across orders and matrices. Once n is known, the payload bit at row-major offset i·n+j recovers the entry at i,j, and an exact pair parse recovers both matrices.",
+      "definitions": "The initial block of true bits represents n and false terminates it. The outer List.ofFn enumerates rows in Fin order and the inner List.ofFn enumerates columns before flatten concatenates the rows.",
+      "dependencies": "The pair language compares the entire input with the concatenation of the two codes. Validation scans the prefixes and matrix entries, with each declared n bounded by input length, so even failed parses take polynomial time.",
+      "hypotheses": "The first zero determines n regardless of the matrix contents. Reading exactly n² subsequent bits fixes the first code boundary, so the second prefix is located without a between-graphs separator.",
+      "nonvacuity": "Legal all-zero matrices of arbitrary order have distinct codes because the length of the initial run of ones changes at each order. Isolated vertices are therefore represented explicitly.",
+      "quantifiers": "The encoder is defined for every natural order and every Boolean function on Fin n × Fin n. Pair membership later imposes the legality conditions on both matrices.",
+      "scope_and_credit": "Babai's unordered-pair string retains one bit per unordered pair. Given n, reflect the strict upper triangle into the strict lower triangle and set the diagonal to zero. Reverse by reading only i<j.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n=0 the universal assertions hold over empty domains. At n=1 symmetry is automatic and the single position must be false. At n=2 one true off-diagonal entry with false transpose violates symmetry.",
+      "clause": "simple-undirected-validity",
+      "conclusion": "A matrix satisfying the predicate defines a finite simple undirected graph with the given labeled vertices. Conversely the adjacency bits of every such graph satisfy exactly these equations.",
+      "definitions": "A true off-diagonal entry denotes one edge. Symmetry describes an undirected relation, the false diagonal excludes loops, and one Boolean per pair gives a simple graph.",
+      "dependencies": "The prefix fixes the full vertex set, and the encoder preserves all entries. Thus the validity check can inspect the two transposed entries even when a vertex has no incident edges.",
+      "hypotheses": "Both matrices range on the complete vertex set Fin n. The definition needs neither connectedness nor a bound on maximum degree and retains vertices whose rows contain only false.",
+      "nonvacuity": "The zero matrix satisfies the predicate at every order. At n=2 the payload 0110 also satisfies it and represents one edge, exhibiting a second legal matrix at the same order.",
+      "quantifiers": "Symmetry holds for every ordered pair i,j, and the diagonal test holds for every i. Pair membership separately imposes both assertions on each matrix.",
+      "scope_and_credit": "The simple-graph convention implements the distinct unordered vertex pairs on Babai's page 4. Directed arcs, loop labels and parallel-edge multiplicities lie outside that source representation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The unique permutation of Fin 0 satisfies the empty matrix comparison. At order three, the single edges {0,1} and {1,2} agree after a relabeling, despite their different matrix entries.",
+      "clause": "adjacency-preserving-permutation",
+      "conclusion": "A permutation satisfying the matrix equation maps each edge to an edge and each nonedge to a nonedge. A graph isomorphism yields the same equality on Bool entries, proving the converse.",
+      "definitions": "Equiv.Perm (Fin n) supplies a bijection on the full label set. The equality adj₁ i j = adj₂ (σ i) (σ j) preserves both true and false values of adjacency.",
+      "dependencies": "The graph code and validity conditions reconstruct exactly the two adjacency functions. Symmetry makes checking all ordered pairs equivalent to checking only the unordered off-diagonal pairs.",
+      "hypotheses": "The two matrices use the same order. This is a necessary condition for a bijection between finite vertex sets. Any isomorphism between abstract finite graphs becomes such a permutation after labeling both sets.",
+      "nonvacuity": "The identity witnesses every graph paired with itself. A four-vertex path and a three-edge star both have three edges, yet preservation of vertex degrees prevents any witness.",
+      "quantifiers": "One permutation of Fin n must work simultaneously for all ordered pairs. Choosing unrelated images for individual incident edges would fail to provide the required global vertex relabeling.",
+      "scope_and_credit": "The action is the full symmetric-group action on graph labels described on Babai's page 4. The proposition asks for a membership decision even though its language definition uses a permutation to specify positive instances.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The input 000 has one trailing bit after the empty pair. The input 0100 parses as order zero followed by order one. The input 101100 has a true diagonal bit in its first order-one matrix.",
+      "clause": "malformed-and-unequal-order-rejection",
+      "conclusion": "When any parse or validity condition fails, the string is outside graphIsoLanguage. The machine's acceptance equivalence and terminal-state disjunction then force its final state to be reject.",
+      "definitions": "A complete parse consumes each unary prefix and exactly its square number of matrix bits. The language requires precisely two codes to exhaust the input, with both checked for simple undirected validity.",
+      "dependencies": "Exact concatenation, unique code boundaries and one shared n together rule out alternative parses that could accept these strings. Distinct accept and reject states separate the machine's outcomes.",
+      "hypotheses": "A missing zero delimiter or missing payload prevents a complete code. Symmetry, zero diagonal and equality of orders are necessary even if all the requested bits are present.",
+      "nonvacuity": "The valid order-one pair 100100 is accepted, while 10010 loses the second matrix's only payload bit. The distinction depends on consuming the whole input.",
+      "quantifiers": "Any acceptance requires one n, two legal matrices and a permutation satisfying the exact input equality. The decider specification applies to every bit string independently of whether it has such a witness.",
+      "scope_and_credit": "These rejection rules extend the usual explicit graph decision problem to a total binary language. They can be implemented in polynomial time before deciding GI on the remaining valid equal-order input.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A single 0 omits one graph, and the empty input omits both. Order one is encoded by 100 and does not collapse to order zero merely because both graphs have no edges.",
+      "clause": "empty-graphs-and-isolated-vertices",
+      "conclusion": "The graph code of an empty graph is 0 and its pair code is 00, which therefore must be accepted. The same language definition permits any number of isolated vertices.",
+      "definitions": "For n=0 the unary block is empty, the delimiter remains, and there are no matrix entries. For arbitrary n an isolated vertex is a label whose entire row is false.",
+      "dependencies": "Fin 0 has no elements so List.ofFn contributes no rows. The delimiter preserves the empty graph code, and the shared order and full matrix preserve isolated vertices in the decision language.",
+      "hypotheses": "The empty matrix has vacuous symmetry and diagonal properties and the empty label set has its identity permutation. Zero rows at larger orders also satisfy the required adjacency conditions.",
+      "nonvacuity": "At each n, the pair consisting of two edgeless n-vertex graphs is witnessed by the identity. Equal edge sets alone would incorrectly identify edgeless graphs of different orders.",
+      "quantifiers": "The witness order ranges over all natural numbers, including zero, and every index is retained even if it belongs to no edge. The permutation is defined on all those indices.",
+      "scope_and_credit": "The explicit empty-graph convention affects only constant-size cases. If a graph convention starts at positive order, deciding instances involving order zero separately preserves the polynomial-time question.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "cfa1278a536519a93466252e52db6967020fbca82315ddfbc626ea6d826f9f3d",
+  "repository": "lean4human/L4H-20261216-011304-DAA2-GraphIsomorphismInDeterministicPolynomialTime",
+  "reviewer_operation": "site-review-vNqrF83hnSkHK8Cs1uHiOnqEGSQa56gZXMQp0fk_yZg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "arXiv:1512.03547v2 第 81 页第 13.2 节第二段开头写道“A number of questions remain. The first one is of course whether GI is in P.” 第 4 页第 1.1.1 节定义的是判定给定两图是否同构，并用无序顶点对上的二元串和对称群诱导作用说明编码。保留顶点数，把上三角的边位复制到下三角并填零对角，或反向只读取上三角，就能在多项式时间内相互转换。有效同阶图对的总位长为 2(n²+n+1)，而验码和异阶拒绝可以先在多项式时间内完成。矩阵等式与图同构双向等价，且无阶数、度数或连通性限制。固定有限带数的机器可用单带以多项式开销模拟，吸收状态让截止时检查等价于界内停机。对 L≥2 可用增大 k 将任意固定多项式步界纳入 L^k+k，再用加项覆盖长度零与一。反向 L^k+k 即为多项式界。故双语题面和 Lean 肯定命题表达了这一完整判定问题。Babai 的推论 1.1.2 提供拟多项式时间，邻近的群同构和线性群作用问题保持各自的数学范围。",
+  "source_digest": "b780443eb6b03a2c718b960ef4ab05e7878669a5babef7e317d958f8a9d8b8c6",
+  "target_id": "proposition"
+}
