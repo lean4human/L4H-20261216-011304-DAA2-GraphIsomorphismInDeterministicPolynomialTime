@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "f73103c32ea5a964dac57767a0d67a73b387f723e12d90729620509d92fc9597",
-      "source": {
-        "revision": "a0e8b927a34aa626a3e3445066ee24848b64fd06",
-        "path": "README.md",
-        "sha256": "b780443eb6b03a2c718b960ef4ab05e7878669a5babef7e317d958f8a9d8b8c6",
-        "authors": [
-          "László Babai"
-        ],
-        "locator": "Graph Isomorphism in Quasipolynomial Time, arXiv:1512.03547v2, §13.2, second paragraph, printed and PDF p. 81.",
-        "prior_credit": "László Babai restates the question and gives the quasipolynomial-time algorithm in Corollary 1.1.2, via Theorem 1.1.1. The original proposer and proposal year are unknown. The fixed Formal Conjectures declaration supplies a comparison statement. The deterministic machine model follows Lean4Human’s admitted NP versus coNP target."
-      },
       "reading": {
         "en": {
           "statement": "Decide whether the general graph isomorphism problem belongs to $\\mathsf{P}$. Specifically, does there exist one deterministic Turing machine that halts on every binary input within $O((|x|+1)^c)$ steps for some fixed $c$ and accepts exactly the encodings $x$ of pairs of isomorphic finite simple undirected graphs?\n\nFor two graphs on the same $n$ vertices with adjacency matrices $A$ and $B$, the acceptance condition for a valid pair is that there exists a permutation $\\sigma$ of the vertex labels satisfying\n$$\nA_{ij}=B_{\\sigma(i),\\sigma(j)} \\qquad\\text{for all }0\\le i,j<n.\n$$",
@@ -35,7 +23,43 @@
           "title": "图同构问题的确定性多项式时间判定",
           "value": "本题问是否存在一个统一的多项式时间界，能在任意有限简单图上判定是否存在保持邻接关系的顶点双射。固定输入编码和机器模型后，时间界以及机器对每种输入应有的行为都有明确含义。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "空图对 00 与同构的孤立点图对属于语言。空串、缺位、余位、非对称矩阵、含自环的矩阵、异阶图对及同阶非同构图对均落在拒绝侧。输入位长为零或一的时钟由 k 的加项控制。",
+        "correspondence": {
+          "conclusion": "存在一台机器和一个固定指数，使每个输入均在多项式步界内到达接受态或拒绝态，并且接受态恰好对应语言成员。Lean 声明取原问题的肯定命题。",
+          "correspondence": "无序顶点对标记可复制到矩阵的两个对称位置，逆向只读严格上三角即可。保留阶数后，原文的对称群作用与 Lean 的 Fin n 自同构对邻接关系的作用一致。两种显式编码可双向多项式转换，单带模拟也只有多项式开销。",
+          "definitions": "图由 Fin n 上的布尔矩阵给出，合法性是对称且对角为零。同构是保持每对顶点邻接位的置换。一个图编码为 n 个一、一个零和 n² 个按行写入的矩阵位，图对编码为两段的精确连接。",
+          "hypotheses": "输入可以是任意有限二进制串。属于语言则必须完整解析出两个同阶的合法矩阵，并存在一个保持邻接的双射。机器必须使用有限状态和有限字母表，并以单一确定性迁移函数运行。",
+          "reviewer": "site-review-vNqrF83hnSkHK8Cs1uHiOnqEGSQa56gZXMQp0fk_yZg",
+          "scope": "审查范围是任意阶的显式有限无向简单图的确定性判定。论文的 Cayley 表群同构与线性群作用问题各有自己的输入，推论 1.1.2 的拟多项式上界也有独立的复杂度结论。",
+          "source_statement": "Babai 第二版第 81 页第 13.2 节第二段开头问 GI 是否属于 P。第 4 页将 GI 定义为给定两个图的同构判定，并用对无序顶点对的二元标记解释其与字符串同构的关系。"
+        },
+        "dependencies": "目标直接导入 Mathlib 的 Tape 和 Set。Fin、Equiv.Perm、List 和 Nat.rec 给出有限索引、置换、输入与迭代。Babai PDF 确定题意和署名，固定 Formal Conjectures 条目及本站 NP 与 coNP 模型提供比较与沿用来源。",
+        "domains": "n 取任意自然数，矩阵定义域是 Fin n × Fin n。机器的输入域为所有 List Bool，读写域由有限工作字母与空白组成。机器迁移表和指数在全体输入之前固定。",
+        "evidence": {
+          "audit_sha256": "60f3471a34f45f2af3bcb6f8b803954a8048e01ed8fe087011d263439d53f3a6",
+          "owner_pull_request": 1,
+          "proposal_sha256": "cfa1278a536519a93466252e52db6967020fbca82315ddfbc626ea6d826f9f3d"
+        },
+        "nonvacuity": "00 为肯定实例，000 是带一个余位的否定实例。对每个自然数 n，两个全零 n 阶矩阵连同恒等置换给出肯定实例，因此有效图对阶数无上界。",
+        "preparer": "site-publication-a0e8b927a34aa626a3e3445066ee24848b64fd06",
+        "reviewer": "site-review-vNqrF83hnSkHK8Cs1uHiOnqEGSQa56gZXMQp0fk_yZg",
+        "source_sha256": "b780443eb6b03a2c718b960ef4ab05e7878669a5babef7e317d958f8a9d8b8c6",
+        "target_digest": "f73103c32ea5a964dac57767a0d67a73b387f723e12d90729620509d92fc9597"
+      },
+      "source": {
+        "authors": [
+          "László Babai"
+        ],
+        "locator": "Graph Isomorphism in Quasipolynomial Time, arXiv:1512.03547v2, §13.2, second paragraph, printed and PDF p. 81.",
+        "path": "README.md",
+        "prior_credit": "László Babai restates the question and gives the quasipolynomial-time algorithm in Corollary 1.1.2, via Theorem 1.1.1. The original proposer and proposal year are unknown. The fixed Formal Conjectures declaration supplies a comparison statement. The deterministic machine model follows Lean4Human’s admitted NP versus coNP target.",
+        "revision": "a0e8b927a34aa626a3e3445066ee24848b64fd06",
+        "sha256": "b780443eb6b03a2c718b960ef4ab05e7878669a5babef7e317d958f8a9d8b8c6"
+      },
+      "state": "ready",
+      "target_digest": "f73103c32ea5a964dac57767a0d67a73b387f723e12d90729620509d92fc9597"
     }
   }
 }

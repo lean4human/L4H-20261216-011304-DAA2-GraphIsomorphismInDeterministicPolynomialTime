@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Decide whether the general graph isomorphism problem belongs to $\\mathsf{P}$.",
+      "id": "general-gi-in-p",
+      "lean_fragment": "/-- General finite simple graph isomorphism is in deterministic polynomial time. -/\ndef wishpool_target_prop : Prop :=\n  graphIsoHasPolynomialTimeDecider graphIsoLanguage",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "判定一般图同构问题是否属于 $\\mathsf{P}$。具体而言，是否存在一台确定性图灵机和一个固定常数 $c$，使这台机器对每个二进制输入 $x$ 都在 $O((|x|+1)^c)$ 步内停机，并且恰好接受编码了一对同构的有限无向简单图的输入？",
+      "id": "one-deterministic-machine",
+      "lean_fragment": "/-- One deterministic single-tape step. The two halting states are absorbing. -/\nprivate def graphIsoStep {symbolCount stateCount : ℕ} (accept reject : Fin stateCount)\n    (transition : Fin stateCount → Option (Fin symbolCount) →\n      Fin stateCount × Option (Fin symbolCount) × Turing.Dir)\n    (config : Fin stateCount × Turing.Tape (Option (Fin symbolCount))) :\n    Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n  if config.1 = accept ∨ config.1 = reject then\n    config\n  else\n    let (nextState, symbol, direction) := transition config.1 config.2.head\n    (nextState, Turing.Tape.move direction (Turing.Tape.write symbol config.2))\n\n/-- Membership in a binary language is decided on every input within a uniform polynomial bound. -/\nprivate def graphIsoHasPolynomialTimeDecider (language : Set (List Bool)) : Prop :=\n  ∃ (symbolCount stateCount : ℕ) (encode : Bool → Fin symbolCount)\n    (start accept reject : Fin stateCount),\n    Function.Injective encode ∧ start ≠ accept ∧ start ≠ reject ∧ accept ≠ reject ∧\n      ∃ (transition : Fin stateCount → Option (Fin symbolCount) →\n          Fin stateCount × Option (Fin symbolCount) × Turing.Dir)\n        (k : ℕ),\n        ∀ input : List Bool,\n          let initial : Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n            (start, Turing.Tape.mk₁ (input.map fun symbol => some (encode symbol)))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "does there exist one deterministic Turing machine that halts on every binary input within $O((|x|+1)^c)$ steps for some fixed $c$",
+      "id": "polynomial-bit-clock",
+      "lean_fragment": "        (k : ℕ),\n        ∀ input : List Bool,\n          let initial : Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n            (start, Turing.Tape.mk₁ (input.map fun symbol => some (encode symbol)))\n          let final :=\n            Nat.rec\n              (motive := fun _ => Fin stateCount × Turing.Tape (Option (Fin symbolCount)))\n              initial (fun _ config => graphIsoStep accept reject transition config)\n              (input.length ^ k + k)\n          (final.1 = accept ∨ final.1 = reject) ∧ (final.1 = accept ↔ input ∈ language)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "单图编码由 $1^n0$ 和按行排列的 $n^2$ 个邻接矩阵位组成，其中 $1^n$ 表示连续的 $n$ 个一。",
+      "id": "explicit-matrix-encoding",
+      "lean_fragment": "/-- Encode one graph by its unary order, a zero delimiter and all matrix entries in row order. -/\nprivate def graphIsoGraphCode {n : ℕ} (adj : Fin n → Fin n → Bool) : List Bool :=\n  List.replicate n true ++ [false] ++ (List.ofFn fun i : Fin n => List.ofFn (adj i)).flatten",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "有效矩阵满足 $A_{ij}=A_{ji}$ 和 $A_{ii}=0$。",
+      "id": "simple-undirected-validity",
+      "lean_fragment": "/-- The adjacency matrix of a finite simple undirected graph is symmetric with zero diagonal. -/\nprivate def graphIsoIsSimple {n : ℕ} (adj : Fin n → Fin n → Bool) : Prop :=\n  (∀ i j, adj i j = adj j i) ∧ ∀ i, adj i i = false\n\n/-- Accept exactly the concatenated codes of two isomorphic simple graphs of the same order.\nMalformed strings and distinct orders lie outside the language. The empty-graph pair is 00. -/\nprivate def graphIsoLanguage : Set (List Bool) :=\n  {input | ∃ (n : ℕ) (adj₁ adj₂ : Fin n → Fin n → Bool) (σ : Equiv.Perm (Fin n)),\n    graphIsoIsSimple adj₁ ∧ graphIsoIsSimple adj₂ ∧\n      input = graphIsoGraphCode adj₁ ++ graphIsoGraphCode adj₂ ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For two graphs on the same $n$ vertices with adjacency matrices $A$ and $B$, the acceptance condition for a valid pair is that there exists a permutation $\\sigma$ of the vertex labels satisfying\n$$\nA_{ij}=B_{\\sigma(i),\\sigma(j)} \\qquad\\text{for all }0\\le i,j<n.\n$$",
+      "id": "adjacency-preserving-permutation",
+      "lean_fragment": "private def graphIsoLanguage : Set (List Bool) :=\n  {input | ∃ (n : ℕ) (adj₁ adj₂ : Fin n → Fin n → Bool) (σ : Equiv.Perm (Fin n)),\n    graphIsoIsSimple adj₁ ∧ graphIsoIsSimple adj₂ ∧\n      input = graphIsoGraphCode adj₁ ++ graphIsoGraphCode adj₂ ∧\n      ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "机器拒绝格式无效的位串，包括缺位、尾部多余位、矩阵不对称或对角线上有一的输入。机器也拒绝顶点数不同的有效图对。",
+      "id": "malformed-and-unequal-order-rejection",
+      "lean_fragment": "/-- Accept exactly the concatenated codes of two isomorphic simple graphs of the same order.\nMalformed strings and distinct orders lie outside the language. The empty-graph pair is 00. -/\nprivate def graphIsoLanguage : Set (List Bool) :=\n  {input | ∃ (n : ℕ) (adj₁ adj₂ : Fin n → Fin n → Bool) (σ : Equiv.Perm (Fin n)),\n    graphIsoIsSimple adj₁ ∧ graphIsoIsSimple adj₂ ∧\n      input = graphIsoGraphCode adj₁ ++ graphIsoGraphCode adj₂ ∧\n      ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A graph with no vertices has code $0$, so the input $00$ is accepted. Isolated vertices are allowed.",
+      "id": "empty-graphs-and-isolated-vertices",
+      "lean_fragment": "/-- Encode one graph by its unary order, a zero delimiter and all matrix entries in row order. -/\nprivate def graphIsoGraphCode {n : ℕ} (adj : Fin n → Fin n → Bool) : List Bool :=\n  List.replicate n true ++ [false] ++ (List.ofFn fun i : Fin n => List.ofFn (adj i)).flatten\n\n/-- The adjacency matrix of a finite simple undirected graph is symmetric with zero diagonal. -/\nprivate def graphIsoIsSimple {n : ℕ} (adj : Fin n → Fin n → Bool) : Prop :=\n  (∀ i j, adj i j = adj j i) ∧ ∀ i, adj i i = false\n\n/-- Accept exactly the concatenated codes of two isomorphic simple graphs of the same order.\nMalformed strings and distinct orders lie outside the language. The empty-graph pair is 00. -/\nprivate def graphIsoLanguage : Set (List Bool) :=\n  {input | ∃ (n : ℕ) (adj₁ adj₂ : Fin n → Fin n → Bool) (σ : Equiv.Perm (Fin n)),\n    graphIsoIsSimple adj₁ ∧ graphIsoIsSimple adj₂ ∧\n      input = graphIsoGraphCode adj₁ ++ graphIsoGraphCode adj₂ ∧\n      ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)}",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-a0e8b927a34aa626a3e3445066ee24848b64fd06",
+  "reading": {
+    "en": {
+      "contribution": "The formal target gives the positive answer a precise meaning. It fixes how to encode all finite simple undirected graph pairs, how a vertex permutation witnesses isomorphism, and what a deterministic decider must return on every binary string within one polynomial bound.",
+      "credit": "László Babai restates the question in Section 13.2 of arXiv version 2 and derives the quasipolynomial bound for graph isomorphism in Corollary 1.1.2 from his String Isomorphism theorem. The earliest proposer and year remain unknown. The fixed Formal Conjectures statement provides a comparison, and Lean4Human's admitted NP versus coNP target supplies the machine convention.",
+      "motivation": "Two explicit graphs can describe the same adjacency relation under different vertex names. Babai's quasipolynomial bound sharpens the question of whether a single deterministic procedure can always decide this in time polynomial in the input length.",
+      "statement": "Decide whether the general graph isomorphism problem belongs to $\\mathsf{P}$. Specifically, does there exist one deterministic Turing machine that halts on every binary input within $O((|x|+1)^c)$ steps for some fixed $c$ and accepts exactly the encodings $x$ of pairs of isomorphic finite simple undirected graphs?\n\nFor two graphs on the same $n$ vertices with adjacency matrices $A$ and $B$, the acceptance condition for a valid pair is that there exists a permutation $\\sigma$ of the vertex labels satisfying\n$$\nA_{ij}=B_{\\sigma(i),\\sigma(j)} \\qquad\\text{for all }0\\le i,j<n.\n$$",
+      "title": "The Graph Isomorphism Problem in Deterministic Polynomial Time"
+    },
+    "zh": {
+      "contribution": "形式目标固定了肯定答案的含义。它指定有限无向简单图对的编码、保持邻接的顶点置换，以及一台确定性判定机在统一多项式时间内对每个二进制串应给出的结果。",
+      "credit": "László Babai 在 arXiv 第二版第 13.2 节重述此问，并从字符串同构定理推出推论 1.1.2 中的图同构拟多项式时间上界。最初提问者与年份尚无确证。固定版本的 Formal Conjectures 声明提供对照，机器约定来自 Lean4Human 已接纳的 NP 与 coNP 目标。",
+      "motivation": "同一张图换一套顶点标号，邻接矩阵也可能随之改变。Babai 已给出拟多项式时间上界。题目进一步追问能否用一台确定性机器，在关于完整输入位长的统一多项式时间内判断任意两张有限简单图是否只差一次重标号。",
+      "statement": "判定一般图同构问题是否属于 $\\mathsf{P}$。具体而言，是否存在一台确定性图灵机和一个固定常数 $c$，使这台机器对每个二进制输入 $x$ 都在 $O((|x|+1)^c)$ 步内停机，并且恰好接受编码了一对同构的有限无向简单图的输入？\n\n设两个图各有 $n$ 个顶点，邻接矩阵分别为 $A$ 和 $B$。对这样的有效输入，接受条件是存在一个顶点标号的置换 $\\sigma$，且对所有满足 $0\\le i,j<n$ 的 $i,j$ 都有\n$$\nA_{ij}=B_{\\sigma(i),\\sigma(j)}.\n$$",
+      "title": "图同构问题的确定性多项式时间判定"
+    }
+  },
+  "repository": "lean4human/L4H-20261216-011304-DAA2-GraphIsomorphismInDeterministicPolynomialTime",
+  "review_scope": {
+    "boundary_cases": "空图对 00 与同构的孤立点图对属于语言。空串、缺位、余位、非对称矩阵、含自环的矩阵、异阶图对及同阶非同构图对均落在拒绝侧。输入位长为零或一的时钟由 k 的加项控制。",
+    "correspondence": {
+      "conclusion": "存在一台机器和一个固定指数，使每个输入均在多项式步界内到达接受态或拒绝态，并且接受态恰好对应语言成员。Lean 声明取原问题的肯定命题。",
+      "correspondence": "无序顶点对标记可复制到矩阵的两个对称位置，逆向只读严格上三角即可。保留阶数后，原文的对称群作用与 Lean 的 Fin n 自同构对邻接关系的作用一致。两种显式编码可双向多项式转换，单带模拟也只有多项式开销。",
+      "definitions": "图由 Fin n 上的布尔矩阵给出，合法性是对称且对角为零。同构是保持每对顶点邻接位的置换。一个图编码为 n 个一、一个零和 n² 个按行写入的矩阵位，图对编码为两段的精确连接。",
+      "hypotheses": "输入可以是任意有限二进制串。属于语言则必须完整解析出两个同阶的合法矩阵，并存在一个保持邻接的双射。机器必须使用有限状态和有限字母表，并以单一确定性迁移函数运行。",
+      "reviewer": "site-review-vNqrF83hnSkHK8Cs1uHiOnqEGSQa56gZXMQp0fk_yZg",
+      "scope": "审查范围是任意阶的显式有限无向简单图的确定性判定。论文的 Cayley 表群同构与线性群作用问题各有自己的输入，推论 1.1.2 的拟多项式上界也有独立的复杂度结论。",
+      "source_statement": "Babai 第二版第 81 页第 13.2 节第二段开头问 GI 是否属于 P。第 4 页将 GI 定义为给定两个图的同构判定，并用对无序顶点对的二元标记解释其与字符串同构的关系。"
+    },
+    "dependencies": "目标直接导入 Mathlib 的 Tape 和 Set。Fin、Equiv.Perm、List 和 Nat.rec 给出有限索引、置换、输入与迭代。Babai PDF 确定题意和署名，固定 Formal Conjectures 条目及本站 NP 与 coNP 模型提供比较与沿用来源。",
+    "domains": "n 取任意自然数，矩阵定义域是 Fin n × Fin n。机器的输入域为所有 List Bool，读写域由有限工作字母与空白组成。机器迁移表和指数在全体输入之前固定。",
+    "nonvacuity": "00 为肯定实例，000 是带一个余位的否定实例。对每个自然数 n，两个全零 n 阶矩阵连同恒等置换给出肯定实例，因此有效图对阶数无上界。",
+    "preparer": "site-publication-a0e8b927a34aa626a3e3445066ee24848b64fd06",
+    "reviewer": "site-review-vNqrF83hnSkHK8Cs1uHiOnqEGSQa56gZXMQp0fk_yZg",
+    "source_sha256": "b780443eb6b03a2c718b960ef4ab05e7878669a5babef7e317d958f8a9d8b8c6",
+    "target_digest": "f73103c32ea5a964dac57767a0d67a73b387f723e12d90729620509d92fc9597"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "László Babai"
+    ],
+    "locator": "Graph Isomorphism in Quasipolynomial Time, arXiv:1512.03547v2, §13.2, second paragraph, printed and PDF p. 81.",
+    "path": "README.md",
+    "prior_credit": "László Babai restates the question and gives the quasipolynomial-time algorithm in Corollary 1.1.2, via Theorem 1.1.1. The original proposer and proposal year are unknown. The fixed Formal Conjectures declaration supplies a comparison statement. The deterministic machine model follows Lean4Human’s admitted NP versus coNP target.",
+    "revision": "a0e8b927a34aa626a3e3445066ee24848b64fd06",
+    "sha256": "b780443eb6b03a2c718b960ef4ab05e7878669a5babef7e317d958f8a9d8b8c6"
+  },
+  "source_digest": "b780443eb6b03a2c718b960ef4ab05e7878669a5babef7e317d958f8a9d8b8c6",
+  "sources": {
+    "README.md": {
+      "sha256": "b780443eb6b03a2c718b960ef4ab05e7878669a5babef7e317d958f8a9d8b8c6"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Computability.TuringMachine.Tape\nimport Mathlib.Data.Set.Basic\n\n/-!\nLászló Babai, Graph Isomorphism in Quasipolynomial Time, arXiv:1512.03547v2,\n§13.2, printed and PDF p. 81. https://arxiv.org/pdf/1512.03547v2\n\nThe machine model follows the admitted Lean4Human NP versus coNP target\nL4H-20261215-225058-96D6-NPDiffersFromCoNP.\n-/\n\n/-- One deterministic single-tape step. The two halting states are absorbing. -/\nprivate def graphIsoStep {symbolCount stateCount : ℕ} (accept reject : Fin stateCount)\n    (transition : Fin stateCount → Option (Fin symbolCount) →\n      Fin stateCount × Option (Fin symbolCount) × Turing.Dir)\n    (config : Fin stateCount × Turing.Tape (Option (Fin symbolCount))) :\n    Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n  if config.1 = accept ∨ config.1 = reject then\n    config\n  else\n    let (nextState, symbol, direction) := transition config.1 config.2.head\n    (nextState, Turing.Tape.move direction (Turing.Tape.write symbol config.2))\n\n/-- Membership in a binary language is decided on every input within a uniform polynomial bound. -/\nprivate def graphIsoHasPolynomialTimeDecider (language : Set (List Bool)) : Prop :=\n  ∃ (symbolCount stateCount : ℕ) (encode : Bool → Fin symbolCount)\n    (start accept reject : Fin stateCount),\n    Function.Injective encode ∧ start ≠ accept ∧ start ≠ reject ∧ accept ≠ reject ∧\n      ∃ (transition : Fin stateCount → Option (Fin symbolCount) →\n          Fin stateCount × Option (Fin symbolCount) × Turing.Dir)\n        (k : ℕ),\n        ∀ input : List Bool,\n          let initial : Fin stateCount × Turing.Tape (Option (Fin symbolCount)) :=\n            (start, Turing.Tape.mk₁ (input.map fun symbol => some (encode symbol)))\n          let final :=\n            Nat.rec\n              (motive := fun _ => Fin stateCount × Turing.Tape (Option (Fin symbolCount)))\n              initial (fun _ config => graphIsoStep accept reject transition config)\n              (input.length ^ k + k)\n          (final.1 = accept ∨ final.1 = reject) ∧ (final.1 = accept ↔ input ∈ language)\n\n/-- Encode one graph by its unary order, a zero delimiter and all matrix entries in row order. -/\nprivate def graphIsoGraphCode {n : ℕ} (adj : Fin n → Fin n → Bool) : List Bool :=\n  List.replicate n true ++ [false] ++ (List.ofFn fun i : Fin n => List.ofFn (adj i)).flatten\n\n/-- The adjacency matrix of a finite simple undirected graph is symmetric with zero diagonal. -/\nprivate def graphIsoIsSimple {n : ℕ} (adj : Fin n → Fin n → Bool) : Prop :=\n  (∀ i j, adj i j = adj j i) ∧ ∀ i, adj i i = false\n\n/-- Accept exactly the concatenated codes of two isomorphic simple graphs of the same order.\nMalformed strings and distinct orders lie outside the language. The empty-graph pair is 00. -/\nprivate def graphIsoLanguage : Set (List Bool) :=\n  {input | ∃ (n : ℕ) (adj₁ adj₂ : Fin n → Fin n → Bool) (σ : Equiv.Perm (Fin n)),\n    graphIsoIsSimple adj₁ ∧ graphIsoIsSimple adj₂ ∧\n      input = graphIsoGraphCode adj₁ ++ graphIsoGraphCode adj₂ ∧\n      ∀ i j, adj₁ i j = adj₂ (σ i) (σ j)}\n\n/-- General finite simple graph isomorphism is in deterministic polynomial time. -/\ndef wishpool_target_prop : Prop :=\n  graphIsoHasPolynomialTimeDecider graphIsoLanguage\n",
+    "state": "preparing",
+    "target_digest": "f73103c32ea5a964dac57767a0d67a73b387f723e12d90729620509d92fc9597"
+  },
+  "target_id": "proposition"
+}
